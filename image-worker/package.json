@@ -1,0 +1,25 @@
+{
+  "name": "edplatform-image-worker",
+  "version": "1.0.0",
+  "description": "EduPlatform Image Worker (Express.js)",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "start:dev": "node --watch src/index.js",
+    "test": "jest --forceExit --detectOpenHandles"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.1",
+    "kafkajs": "^2.2.4",
+    "mongoose": "^8.1.0",
+    "sharp": "^0.33.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": ["**/*.test.js"]
+  }
+}
