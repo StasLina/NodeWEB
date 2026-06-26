@@ -1,55 +1,55 @@
 # EduPlatform Backend
 
-Two-microservice backend for an educational platform.
+Двухмикросервисный бэкенд для образовательной платформы.
 
-## Architecture
+## Архитектура
 
-- **Main API** (Nest.js) — REST API with JWT auth, CRUD for courses/lessons, image upload, Redis caching
-- **Image Worker** (Express.js) — Kafka consumer that processes images (compress + watermark) via Sharp
+- **Main API** (Nest.js) — REST API с JWT-аутентификацией, CRUD для курсов/уроков, загрузка изображений, кеширование в Redis
+- **Image Worker** (Express.js) — Kafka-потребитель, обрабатывающий изображения (сжатие + водяной знак) через Sharp
 
-## Quick Start
+## Быстрый старт
 
-### 1. Start infrastructure
+### 1. Запуск инфраструктуры
 
 ```bash
 docker-compose up -d
 ```
 
-This starts MongoDB, Redis, Kafka, and Zookeeper.
+Это запускает MongoDB, Redis, Kafka и Zookeeper.
 
-### 2. Install dependencies
+### 2. Установка зависимостей
 
 ```bash
 cd main-api && npm install
 cd ../image-worker && npm install
 ```
 
-### 3. Configure environment
+### 3. Настройка окружения
 
-Both services have `.env` files with sensible defaults for local development:
+Оба сервиса содержат файлы `.env` с подходящими значениями по умолчанию для локальной разработки:
 
-| Variable | Default | Description |
+| Переменная | Значение по умолчанию | Описание |
 |---|---|---|
-| `MONGODB_URI` | `mongodb://localhost:27017/eduplatform` | MongoDB connection |
-| `REDIS_HOST` | `localhost` | Redis host |
-| `REDIS_PORT` | `6379` | Redis port |
-| `KAFKA_BROKER` | `localhost:9092` | Kafka broker |
-| `JWT_SECRET` | `super-secret-jwt-key-change-in-production` | JWT signing secret |
-| `PORT` | `3000` / `3001` | Service port |
+| `MONGODB_URI` | `mongodb://localhost:27017/eduplatform` | Подключение к MongoDB |
+| `REDIS_HOST` | `localhost` | Хост Redis |
+| `REDIS_PORT` | `6379` | Порт Redis |
+| `KAFKA_BROKER` | `localhost:9092` | Брокер Kafka |
+| `JWT_SECRET` | `super-secret-jwt-key-change-in-production` | Секрет для подписи JWT |
+| `PORT` | `3000` / `3001` | Порт сервиса |
 
-### 4. Start services
+### 4. Запуск сервисов
 
 ```bash
-# Terminal 1 — Main API
+# Терминал 1 — Main API
 cd main-api && npm run start:dev
 
-# Terminal 2 — Image Worker
+# Терминал 2 — Image Worker
 cd image-worker && npm start
 ```
 
-## Testing the flow
+## Проверка работы
 
-### Register a teacher
+### Регистрация учителя
 
 ```bash
 curl -X POST http://localhost:3000/auth/register \
@@ -57,7 +57,7 @@ curl -X POST http://localhost:3000/auth/register \
   -d '{"name":"Teacher","email":"teacher@test.com","password":"123456","role":"teacher"}'
 ```
 
-### Register a student
+### Регистрация студента
 
 ```bash
 curl -X POST http://localhost:3000/auth/register \
@@ -65,7 +65,7 @@ curl -X POST http://localhost:3000/auth/register \
   -d '{"name":"Student","email":"student@test.com","password":"123456","role":"student"}'
 ```
 
-### Login (get JWT)
+### Вход (получение JWT)
 
 ```bash
 curl -X POST http://localhost:3000/auth/login \
@@ -73,9 +73,9 @@ curl -X POST http://localhost:3000/auth/login \
   -d '{"email":"teacher@test.com","password":"123456"}'
 ```
 
-Save the `access_token` from the response.
+Сохраните `access_token` из ответа.
 
-### Create a course (teacher only)
+### Создание курса (только учитель)
 
 ```bash
 curl -X POST http://localhost:3000/courses \
@@ -84,14 +84,14 @@ curl -X POST http://localhost:3000/courses \
   -d '{"title":"Node.js Basics","description":"Learn Node.js from scratch"}'
 ```
 
-### Enroll in a course (student only)
+### Запись на курс (только студент)
 
 ```bash
 curl -X POST http://localhost:3000/courses/6a11640e383d392060915b66/enroll \
   -H "Authorization: Bearer <STUDENT_TOKEN>"
 ```
 
-### Upload a course cover image
+### Загрузка обложки курса
 
 ```bash
 curl -X POST http://localhost:3000/upload/course-cover \
@@ -99,9 +99,9 @@ curl -X POST http://localhost:3000/upload/course-cover \
   -F "file=@/path/to/image.jpg"
 ```
 
-The API saves the original and sends a Kafka event. The Image Worker picks it up, compresses it, adds a watermark, and updates the status to `ready`.
+API сохраняет оригинал и отправляет событие в Kafka. Image Worker забирает его, сжимает, добавляет водяной знак и обновляет статус на `ready`.
 
-### View processed image
+### Просмотр обработанного изображения
 
 ```bash
 curl http://localhost:3000/uploads/<FILENAME>
@@ -110,57 +110,57 @@ curl http://localhost:3000/uploads/<FILENAME>
 ## API Endpoints
 
 ### Auth
-| Method | Path | Description |
+| Метод | Путь | Описание |
 |---|---|---|
-| POST | `/auth/register` | Register (body: name, email, password, role) |
-| POST | `/auth/login` | Login, returns JWT |
+| POST | `/auth/register` | Регистрация (body: name, email, password, role) |
+| POST | `/auth/login` | Вход, возвращает JWT |
 
 ### Courses
-| Method | Path | Auth | Description |
+| Метод | Путь | Auth | Описание |
 |---|---|---|---|
-| GET | `/courses` | — | List all courses (cached) |
-| GET | `/courses/:id` | — | Course details (cached) |
-| POST | `/courses` | teacher | Create course |
-| PUT | `/courses/:id` | teacher owner | Update course |
-| DELETE | `/courses/:id` | teacher owner | Delete course |
-| POST | `/courses/:id/enroll` | student | Enroll in course |
+| GET | `/courses` | — | Список всех курсов (кешируется) |
+| GET | `/courses/:id` | — | Детали курса (кешируется) |
+| POST | `/courses` | teacher | Создание курса |
+| PUT | `/courses/:id` | teacher owner | Обновление курса |
+| DELETE | `/courses/:id` | teacher owner | Удаление курса |
+| POST | `/courses/:id/enroll` | student | Запись на курс |
 
 ### Lessons
-| Method | Path | Auth | Description |
+| Метод | Путь | Auth | Описание |
 |---|---|---|---|
-| GET | `/courses/:courseId/lessons` | — | List lessons |
-| POST | `/courses/:courseId/lessons` | teacher owner | Add lesson |
-| PUT | `/lessons/:id` | JWT | Update lesson |
-| DELETE | `/lessons/:id` | JWT | Delete lesson |
+| GET | `/courses/:courseId/lessons` | — | Список уроков |
+| POST | `/courses/:courseId/lessons` | teacher owner | Добавление урока |
+| PUT | `/lessons/:id` | JWT | Обновление урока |
+| DELETE | `/lessons/:id` | JWT | Удаление урока |
 
 ### Uploads
-| Method | Path | Auth | Description |
+| Метод | Путь | Auth | Описание |
 |---|---|---|---|
-| POST | `/upload/course-cover` | JWT | Upload course cover |
-| POST | `/upload/lesson-image` | JWT | Upload lesson image |
-| GET | `/uploads/:filename` | — | Get processed image |
+| POST | `/upload/course-cover` | JWT | Загрузка обложки курса |
+| POST | `/upload/lesson-image` | JWT | Загрузка изображения урока |
+| GET | `/uploads/:filename` | — | Получение обработанного изображения |
 
-## Caching
+## Кеширование
 
-- `GET /courses` and `GET /courses/:id` are cached in Redis (5 min TTL)
-- Cache is invalidated on course create, update, or delete
+- `GET /courses` и `GET /courses/:id` кешируются в Redis (TTL 5 мин)
+- Кеш сбрасывается при создании, обновлении или удалении курса
 
-## Image Processing Flow
+## Процесс обработки изображений
 
-1. Main API saves original → sets status `processing`
-2. Main API sends Kafka event → topic `image.uploaded`
-3. Image Worker consumes event → compresses + watermarks via Sharp
-4. Image Worker saves processed file → updates status to `ready`
-5. Image Worker sends confirmation → topic `image.processed`
+1. Main API сохраняет оригинал → устанавливает статус `processing`
+2. Main API отправляет событие в Kafka → топик `image.uploaded`
+3. Image Worker получает событие → сжимает + добавляет водяной знак через Sharp
+4. Image Worker сохраняет обработанный файл → обновляет статус на `ready`
+5. Image Worker отправляет подтверждение → топик `image.processed`
 
-## Tech Stack
+## Технологический стек
 
-| Technology | Role |
+| Технология | Роль |
 |---|---|
 | Nest.js | Main API |
 | Express.js | Image Worker |
-| MongoDB | Database |
+| MongoDB | База данных |
 | Mongoose | ODM |
-| Redis | Caching |
-| Kafka | Async messaging (2 topics) |
-| Sharp | Image processing |
+| Redis | Кеширование |
+| Kafka | Асинхронный обмен сообщениями (2 топика) |
+| Sharp | Обработка изображений |
